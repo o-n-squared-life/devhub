@@ -86,7 +86,7 @@ export default function LoginPage() {
                             )}
                         </Button>
                         <p className="text-xs text-center text-muted-foreground mt-4">
-                            Default PIN: 123456
+                            Default PIN: 200908
                         </p>
                     </form>
                 </CardContent>
