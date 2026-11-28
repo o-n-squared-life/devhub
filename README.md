@@ -1,121 +1,100 @@
 # DevHub
 
-DevHub is a comprehensive, feature-rich developer dashboard designed to centralize your workflow. It combines advanced project management with **AI-powered intelligence**, **deep GitHub integration**, and a **premium user experience**. 
+DevHub is a developer dashboard that keeps projects, tasks, issues, notes, and a few external services in one interface. It runs as a Next.js 16 app, reads and writes PostgreSQL through Neon's serverless driver, and uses a PIN for sign-in. GitHub, Google Drive, Vercel, WakaTime, and WhatsApp can be connected from the settings screens. None of those connections is required to start the app.
 
-Built for modern developers, DevHub goes beyond simple to-do lists by integrating your codebase, issues, and documentation into a single, cohesive interface.
+> [!NOTE]
+> If no PIN hash has been stored yet, the sign-in PIN is `123456`. Change it in Settings before putting the app on a shared network.
 
-![DevHub Banner](/public/banner.png)
+## Features
 
-## ✨ Key Features
+### Projects and tasks
 
-### � Core Management
-- **Smart Project Dashboard**: Track status, tech stacks, priorities, and version release history.
-- **Kanban Task Board**: Drag-and-drop interface with priority labeling and "Instant Actions" for subtasks.
-- **Detailed Issue Tracking**: Local issue management with 2-way GitHub synchronization, including labels and due dates.
+- Projects carry a status, a tech stack, a description, and release versions.
+- Tasks can be viewed on a drag-and-drop Kanban board or in a table. Priorities, due dates, sections, and subtasks are supported.
+- AI helpers can turn a feature description into tasks and split an existing task into subtasks. Gemini and OpenRouter are supported, with the API key entered in Settings.
+- GitHub issues can be imported and converted into tasks.
 
-### 🤖 AI-Powered Intelligence
-- **Automated Task Generation**: Describe your feature, and let AI (Gemini or OpenRouter/DeepSeek) break it down into actionable tasks.
-- **Subtask Breakdown**: One-click AI generation of subtasks for complex items.
-- **Configurable Providers**: Switch between **Google Gemini** (default) or **OpenRouter** (access to Llama 3, Claude, etc.) directly from settings.
+### Issues and notes
 
-### 🐙 Deep GitHub Integration
-- **Repository Connections**: Link projects to GitHub repositories.
-- **Live File Explorer**: Browse your repository's file tree and read non-binary files directly in the dashboard.
-- **Issue & PR Sync**: View and manage GitHub Issues and Pull Requests.
-- **Commit & Branch Linking**: Automatically link tasks to specific commits or branches.
+- Local issue tracking includes labels and due dates, alongside issue import from GitHub.
+- The notes editor uses Markdown with a live preview, syntax highlighting, and Mermaid diagrams.
+- Each project has an Assets tab for environment files, diagrams, and links, with Google Drive available as a connection.
 
-### ✍️ Developer Experience
-- **Markdown Knowledge Base**: Rich-text editor with **slash commands**, **syntax highlighting**, and **live preview**.
-- **Mermaid.js Support**: Render diagrams and charts directly in your notes and task descriptions.
-- **Asset Management**: Organize environment files, diagrams, and links. Integrated with Google Drive.
-- **Premium UI**: Deep dark mode, glassmorphism effects, and smooth micro-animations using Radix UI & Tailwind.
+### Repository view
 
----
+Linking a GitHub repository to a project adds a Repository tab with the file tree, a viewer for non-binary files, commits, contributors, a language breakdown, and branches. Tasks can be linked to a specific commit or branch. Deployment data from Vercel and coding statistics from WakaTime appear on the project and dashboard pages.
 
-## 🛠️ Tech Stack
+## Tech stack
 
-- **Framework**: [Next.js 15](https://nextjs.org/) (App Router, Server Actions)
-- **Language**: [TypeScript](https://www.typescriptlang.org/)
-- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/) & [Radix UI](https://www.radix-ui.com/)
-- **Database**: [Neon](https://neon.tech/) (Serverless PostgreSQL)
-- **ORM**: Raw SQL (via `@neondatabase/serverless`) for performance
-- **Editors**: [TipTap](https://tiptap.dev/) & `uiw/react-md-editor`
-- **AI**: [Google Generative AI SDK](https://ai.google.dev/) & Custom OpenRouter Integration
+| Area | Used in DevHub |
+| --- | --- |
+| Framework | Next.js 16 (App Router, Server Actions, React Compiler), React 19 |
+| Language | TypeScript 5 |
+| Styling | Tailwind CSS 4, Radix UI primitives |
+| Database | Neon serverless PostgreSQL, queried with raw SQL through `@neondatabase/serverless` and `pg` |
+| Auth | NextAuth 5 beta with a PIN credentials provider and bcrypt-hashed PINs |
+| Editors | TipTap, `@uiw/react-md-editor`, Mermaid, `react-syntax-highlighter` |
+| AI | Google Generative AI SDK and OpenRouter |
+| Charts | Recharts |
 
----
+## Getting started
 
-## 🚀 Getting Started
+Prerequisites:
 
-### Prerequisites
-- Node.js 18+
-- PostgreSQL Database (Neon recommended)
-- Google & GitHub Accounts (for integrations)
+- Node.js with npm.
+- A PostgreSQL database and a Neon connection string.
+- Accounts for whichever integrations you plan to connect.
 
-### Installation
+```bash
+git clone https://github.com/zuckdorsey/devhub.git
+cd devhub
+npm install
+```
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/yourusername/devhub.git
-   cd devhub
-   ```
+Create `.env` in the project root:
 
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+```env
+DATABASE_URL="postgresql://user:password@host/neondb?sslmode=require"
+AUTH_SECRET="a-long-random-string"
 
-3. **Environment Setup:**
-   Create a `.env` file in the root directory:
-   ```env
-   # Database (Neon)
-   DATABASE_URL="postgresql://user:password@ep-xxx.region.aws.neon.tech/neondb?sslmode=require"
+# Optional fallback when no GitHub token is stored in Settings
+GITHUB_TOKEN=""
+```
 
-   # Authentication (NextAuth)
-   AUTH_SECRET="your-random-secret-key"
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | Yes | Connection string used by `src/lib/db.ts` and the maintenance scripts. |
+| `AUTH_SECRET` | Yes | Signs the NextAuth session. |
+| `GITHUB_TOKEN` | No | Fallback token in `src/lib/github.ts` when a connection has no stored token. |
 
-   # Optional: Initial GitHub Token (can also be managed in app)
-   GITHUB_TOKEN="your-github-token"
-   ```
+Apply the schema and add sample projects:
 
-4. **Initialize Database:**
-   ```bash
-   npx tsx src/scripts/seed.ts
-   ```
+```bash
+npx tsx src/scripts/seed.ts
+```
 
-5. **Run Development Server:**
-   ```bash
-   npm run dev
-   ```
+The seed script reads `neon/schema.sql`, applies it, then inserts the projects defined in `src/data/mockData.ts`. Other one-off migration and test scripts live in `src/scripts/` and `scripts/`.
 
----
+Start the app:
 
-## ⚙️ Configuration Guide
+```bash
+npm run dev
+```
 
-### Setting up AI
-DevHub allows you to bring your own API keys for unlimited usage.
-1. Navigate to **Settings** in the sidebar.
-2. Choose your provider: **Gemini** or **OpenRouter**.
-3. Enter your API Key.
-   - [Get Gemini Key](https://aistudio.google.com/app/apikey)
-   - [Get OpenRouter Key](https://openrouter.ai/keys)
-4. (Optional) Select your preferred model (e.g., `gemini-1.5-flash`, `llama-3.3-70b`).
+Sign in with the PIN, then open Settings to add an AI key, change the PIN, or connect the services you use.
 
-### Connecting GitHub
-1. In any project, go to the **Repository** tab.
-2. Enter the repository URL (e.g., `owner/repo`).
-3. The dashboard will automatically fetch issues, branches, and the file tree.
+## Scripts
 
----
+| Command | Action |
+| --- | --- |
+| `npm run dev` | Start the development server. |
+| `npm run build` | Build the production app. |
+| `npm start` | Serve the production build. |
+| `npm run lint` | Run ESLint. |
 
-## 🤝 Contributing
+## Where to look
 
-Contributions are welcome!
-1. Fork the project
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'feat: Add AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## 📄 License
-
-Distributed under the MIT License. See `LICENSE` for more information.
+- `src/app/` holds the routes for projects, tasks, issues, notes, settings, and profile.
+- `src/app/actions/` contains the Server Actions used by those pages.
+- `src/lib/` has the database access layer and the service clients.
+- `neon/schema.sql` is the database schema used by the seed script.
